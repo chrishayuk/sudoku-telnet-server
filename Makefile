@@ -223,53 +223,165 @@ docker-clean: docker-stop
 	docker rmi $(DOCKER_IMAGE):$(DOCKER_TAG) || true
 
 # Build & Publishing
-build:
+build: clean-build
 	@echo "Building distribution packages..."
 	@if command -v uv >/dev/null 2>&1; then \
 		uv build; \
 	else \
-		$(PYTHON) -m build; \
+		python3 -m build; \
 	fi
 	@echo ""
-	@echo "Distribution packages created in dist/"
+	@echo "Build complete. Distributions are in the 'dist' folder."
 	@ls -lh dist/
 
-publish: clean build
-	@echo "Publishing to PyPI..."
+publish:
+	@echo "Starting automated release process..."
 	@echo ""
-	@echo "Note: This target is designed for GitHub Actions with trusted publishing."
-	@echo "For manual publishing, use 'make publish-manual' instead."
-	@echo ""
-	@if [ -z "$$GITHUB_ACTIONS" ]; then \
-		echo "Error: Not running in GitHub Actions. Use 'make publish-manual' for manual publishing."; \
+	@# Get current version
+	@version=$$(grep '^version = ' pyproject.toml | cut -d'"' -f2); \
+	tag="v$$version"; \
+	echo "Version: $$version"; \
+	echo "Tag: $$tag"; \
+	echo ""; \
+	\
+	echo "Pre-flight checks:"; \
+	echo "=================="; \
+	\
+	if git diff --quiet && git diff --cached --quiet; then \
+		echo "✓ Working directory is clean"; \
+	else \
+		echo "✗ Working directory has uncommitted changes"; \
+		echo ""; \
+		git status --short; \
+		echo ""; \
+		echo "Please commit or stash your changes before releasing."; \
 		exit 1; \
-	fi
-	@echo "Publishing via trusted publishing (OIDC)..."
-	@if command -v uv >/dev/null 2>&1; then \
-		uv publish; \
+	fi; \
+	\
+	if git tag -l | grep -q "^$$tag$$"; then \
+		echo "✗ Tag $$tag already exists"; \
+		echo ""; \
+		echo "To delete and recreate:"; \
+		echo "  git tag -d $$tag"; \
+		echo "  git push origin :refs/tags/$$tag"; \
+		exit 1; \
 	else \
-		$(PYTHON) -m twine upload --repository pypi dist/*; \
+		echo "✓ Tag $$tag does not exist yet"; \
+	fi; \
+	\
+	current_branch=$$(git rev-parse --abbrev-ref HEAD); \
+	echo "✓ Current branch: $$current_branch"; \
+	echo ""; \
+	\
+	echo "This will:"; \
+	echo "  1. Create and push tag $$tag"; \
+	echo "  2. Trigger GitHub Actions to:"; \
+	echo "     - Create a GitHub release with changelog"; \
+	echo "     - Run tests on all platforms"; \
+	echo "     - Build and publish to PyPI"; \
+	echo ""; \
+	read -p "Continue? (y/N) " -n 1 -r; \
+	echo ""; \
+	if [[ ! $$REPLY =~ ^[Yy]$$ ]]; then \
+		echo "Aborted."; \
+		exit 1; \
+	fi; \
+	\
+	echo ""; \
+	echo "Creating and pushing tag..."; \
+	git tag -a "$$tag" -m "Release $$tag"; \
+	git push origin "$$tag"; \
+	echo ""; \
+	echo "✓ Tag $$tag created and pushed"; \
+	echo ""; \
+	echo "GitHub Actions will now:"; \
+	echo "  - Run tests"; \
+	echo "  - Create GitHub release"; \
+	echo "  - Publish to PyPI"; \
+	echo ""; \
+	echo "Monitor progress at:"; \
+	echo "  https://github.com/YOUR_USERNAME/sudoku-telnet-server/actions"
+
+publish-manual: build
+	@echo "Manual PyPI Publishing"
+	@echo "======================"
+	@echo ""
+	@version=$$(grep '^version = ' pyproject.toml | cut -d'"' -f2); \
+	tag="v$$version"; \
+	echo "Version: $$version"; \
+	echo "Tag: $$tag"; \
+	echo ""; \
+	\
+	echo "Pre-flight checks:"; \
+	echo "=================="; \
+	\
+	if git diff --quiet && git diff --cached --quiet; then \
+		echo "✓ Working directory is clean"; \
+	else \
+		echo "✗ Working directory has uncommitted changes"; \
+		echo ""; \
+		git status --short; \
+		echo ""; \
+		echo "Please commit or stash your changes before publishing."; \
+		exit 1; \
+	fi; \
+	\
+	if git tag -l | grep -q "^$$tag$$"; then \
+		echo "✓ Tag $$tag exists"; \
+	else \
+		echo "⚠ Tag $$tag does not exist yet"; \
+		echo ""; \
+		read -p "Create tag now? (y/N) " -n 1 -r; \
+		echo ""; \
+		if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
+			git tag -a "$$tag" -m "Release $$tag"; \
+			echo "✓ Tag created locally"; \
+		else \
+			echo "Continuing without creating tag..."; \
+		fi; \
+	fi; \
+	\
+	echo ""; \
+	echo "This will upload version $$version to PyPI"; \
+	echo ""; \
+	read -p "Continue? (y/N) " -n 1 -r; \
+	echo ""; \
+	if [[ ! $$REPLY =~ ^[Yy]$$ ]]; then \
+		echo "Aborted."; \
+		exit 1; \
+	fi; \
+	\
+	echo ""; \
+	echo "Uploading to PyPI..."; \
+	if [ -n "$$PYPI_TOKEN" ]; then \
+		if command -v uv >/dev/null 2>&1; then \
+			uv run twine upload --username __token__ --password "$$PYPI_TOKEN" dist/*; \
+		else \
+			python3 -m twine upload --username __token__ --password "$$PYPI_TOKEN" dist/*; \
+		fi; \
+	else \
+		if command -v uv >/dev/null 2>&1; then \
+			uv run twine upload dist/*; \
+		else \
+			python3 -m twine upload dist/*; \
+		fi; \
 	fi
 
-publish-manual: clean build
-	@echo "Publishing to PyPI (manual)..."
-	@echo ""
-	@echo "You will be prompted for your PyPI credentials."
-	@echo "Alternatively, set TWINE_USERNAME and TWINE_PASSWORD environment variables."
-	@echo ""
-	@if command -v uv >/dev/null 2>&1; then \
-		uv publish --username __token__; \
-	else \
-		$(PYTHON) -m twine upload dist/*; \
-	fi
-
-publish-test: clean build
+publish-test: build
 	@echo "Publishing to TestPyPI..."
 	@echo ""
-	@if command -v uv >/dev/null 2>&1; then \
-		uv publish --publish-url https://test.pypi.org/legacy/; \
+	@if [ -n "$$PYPI_TOKEN" ]; then \
+		if command -v uv >/dev/null 2>&1; then \
+			uv run twine upload --repository testpypi --username __token__ --password "$$PYPI_TOKEN" dist/*; \
+		else \
+			python3 -m twine upload --repository testpypi --username __token__ --password "$$PYPI_TOKEN" dist/*; \
+		fi; \
 	else \
-		$(PYTHON) -m twine upload --repository testpypi dist/*; \
+		if command -v uv >/dev/null 2>&1; then \
+			uv run twine upload --repository testpypi dist/*; \
+		else \
+			python3 -m twine upload --repository testpypi dist/*; \
+		fi; \
 	fi
 
 # Deployment
