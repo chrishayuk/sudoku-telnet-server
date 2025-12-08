@@ -1,4 +1,4 @@
-.PHONY: help install dev-install run run-docker build test test-cov check lint format clean docker-build docker-run docker-stop docker-clean build publish publish-manual publish-test fly-deploy fly-logs fly-status example-telnet example-ws
+.PHONY: help install dev-install run run-docker build test test-cov check lint format clean clean-build clean-all docker-build docker-run docker-stop docker-clean build publish publish-manual publish-test fly-deploy fly-logs fly-status example-telnet example-ws
 
 # Variables
 PYTHON := python3
@@ -435,9 +435,15 @@ clean:
 	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov 2>/dev/null || true
 
-clean-all: clean docker-clean
+clean-build:
+	@echo "Cleaning build artifacts..."
+	@rm -rf build/ dist/ *.egg-info src/*.egg-info 2>/dev/null || true
+	@rm -rf .eggs/ 2>/dev/null || true
+	@find . -name '*.egg' -exec rm -f {} + 2>/dev/null || true
+
+clean-all: clean clean-build docker-clean
 	@echo "Cleaning all files including Docker..."
-	rm -rf venv env build dist .eggs 2>/dev/null || true
+	rm -rf venv env .eggs 2>/dev/null || true
 	find . -name '.DS_Store' -delete 2>/dev/null || true
 	find . -name '*.log' -delete 2>/dev/null || true
 
