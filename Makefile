@@ -108,9 +108,9 @@ test:
 test-cov coverage:
 	@echo "Running tests with coverage..."
 	@if command -v uv >/dev/null 2>&1; then \
-		uv run pytest $(TEST_DIR) --cov=sudoku_handler --cov-report=term-missing --cov-report=html; \
+		uv run pytest $(TEST_DIR) --cov=src --cov-report=term-missing --cov-report=html; \
 	else \
-		$(PYTEST) $(TEST_DIR) --cov=sudoku_handler --cov-report=term-missing --cov-report=html; \
+		$(PYTEST) $(TEST_DIR) --cov=src --cov-report=term-missing --cov-report=html; \
 	fi
 	@echo ""
 	@echo "Coverage report generated in htmlcov/index.html"

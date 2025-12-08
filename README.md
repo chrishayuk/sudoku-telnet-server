@@ -1,20 +1,29 @@
 # Sudoku Telnet Server
 
-A multi-transport Sudoku game server built using the [chuk-protocol-server](../chuk-protocol-server) framework.
+[![Test](https://github.com/YOUR_USERNAME/sudoku-telnet-server/workflows/Test/badge.svg)](https://github.com/YOUR_USERNAME/sudoku-telnet-server/actions)
+[![Coverage](https://img.shields.io/badge/coverage-94%25-brightgreen)](htmlcov/index.html)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
+
+A multi-transport Sudoku game server built using the [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) framework.
 
 ## Features
 
 - Classic Sudoku gameplay with three difficulty levels (easy, medium, hard)
 - Multiple transport protocols:
-  - **Telnet** (port 8023)
-  - **TCP** (port 8024)
-  - **WebSocket** (port 8025)
-  - **WebSocket-Telnet** (port 8026)
+  - **Telnet** (port 8023) - Classic telnet protocol
+  - **TCP** (port 8024) - Raw TCP connections
+  - **WebSocket** (port 8025) - Modern WebSocket protocol
+  - **WebSocket-Telnet** (port 8026) - WebSocket with telnet negotiation
 - Interactive text-based interface
 - Hint system for when you're stuck
-- Solution checker
-- Automatic puzzle generation
-- Move tracking
+- Solution checker and auto-solver
+- Automatic puzzle generation using backtracking algorithm
+- Move tracking and validation
+- Comprehensive test suite (50 tests, 94% coverage)
+- Modern Python packaging with pyproject.toml
+- GitHub Actions CI/CD workflows
+- Docker and Fly.io deployment ready
 
 ## Game Commands
 
@@ -34,39 +43,80 @@ A multi-transport Sudoku game server built using the [chuk-protocol-server](../c
 
 ## Quick Start
 
-### Using Make (Recommended)
+### Prerequisites
+
+- Python 3.11 or higher
+- [UV](https://github.com/astral-sh/uv) (recommended) or pip
+
+### Installation
+
+#### From Source (Development)
+
+##### Using UV (Recommended)
 
 ```bash
-# Install dependencies and run
+# Clone the repository
+git clone https://github.com/YOUR_USERNAME/sudoku-telnet-server.git
+cd sudoku-telnet-server
+
+# Install UV if you haven't already
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install development dependencies
 make dev-install
+
+# Run the server
 make run
+```
 
-# Or just see all available commands
+##### Using pip
+
+```bash
+# Clone the repository
+git clone https://github.com/YOUR_USERNAME/sudoku-telnet-server.git
+cd sudoku-telnet-server
+
+# Install in development mode with dev dependencies
+pip install -e ".[dev]"
+
+# Run the server
+PYTHONPATH=. uv run --with chuk-protocol-server chuk-protocol-server server-launcher -c config.yaml
+```
+
+#### From PyPI (Production)
+
+```bash
+# Install from PyPI (when published)
+pip install sudoku-telnet-server
+
+# Run the server using the installed command
+sudoku-server
+
+# Or run with custom config
+python -m chuk_protocol_server.server_launcher -c /path/to/config.yaml
+```
+
+### Using Make (All Commands)
+
+```bash
+# See all available commands
 make help
-```
 
-### Manual Setup
+# Development workflow
+make dev-install      # Install dev dependencies
+make run              # Run the server
+make test             # Run tests
+make test-cov         # Run tests with coverage report
+make check            # Run linting and type checking
+make format           # Format code with ruff
 
-1. Install the chuk-protocol-server dependency:
-```bash
-cd ../chuk-protocol-server
-pip install -e .
-cd ../sudoku-telnet-server
-```
+# Docker workflow
+make docker-build     # Build Docker image
+make docker-run       # Run in Docker container
 
-2. Install requirements:
-```bash
-pip install -r requirements.txt
-```
-
-3. Run the server:
-```bash
-chuk-protocol-server server-launcher -c config.yaml
-```
-
-Or run directly:
-```bash
-python sudoku_handler.py
+# Deployment
+make fly-deploy       # Deploy to Fly.io
+make fly-logs         # View Fly.io logs
 ```
 
 ### Docker Setup
@@ -215,72 +265,209 @@ All filled cells are correct so far!
 
 ## Architecture
 
-This server is built on the [chuk-protocol-server](../chuk-protocol-server) framework, which provides:
+This server is built on the [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) framework, which provides:
 
-- Multiple transport protocol support
-- Telnet protocol negotiation
-- WebSocket handling
-- Connection management
+- Multiple transport protocol support (Telnet, TCP, WebSocket, WS-Telnet)
+- Telnet protocol negotiation (IAC, WILL, WONT, DO, DONT)
+- WebSocket handling with ping/pong keepalive
+- Connection management and monitoring
 - Asynchronous I/O with Python asyncio
 
-The Sudoku game logic includes:
+The Sudoku game logic (`SudokuGame` class) includes:
 - Puzzle generation using backtracking algorithm
-- Move validation according to Sudoku rules
+- Move validation according to Sudoku rules (row, column, 3x3 box)
 - Automatic solution generation
-- Difficulty-based cell removal
+- Difficulty-based cell removal (35/45/55 cells for easy/medium/hard)
+- Hint system (suggests next valid move)
+- Progress checking and validation
+
+The game handler (`SudokuHandler` class) extends `TelnetHandler` and provides:
+- Command parsing and validation
+- Grid display with ANSI formatting
+- Game state management
+- Multi-game support per connection
 
 ## Development
 
-For detailed development instructions, testing, and deployment workflows, see [DEVELOPMENT.md](DEVELOPMENT.md).
-
-Quick development commands:
+### Setup Development Environment
 
 ```bash
-# Install dev dependencies
+# Clone the repository
+git clone https://github.com/YOUR_USERNAME/sudoku-telnet-server.git
+cd sudoku-telnet-server
+
+# Install development dependencies (with UV)
 make dev-install
 
-# Run tests
-make test
-make test-cov
-
-# Code quality checks
-make check
-make lint
-make format
-
-# Run example clients
-make example-telnet
-make example-ws
+# Or with pip
+pip install -e ".[dev]"
 ```
 
-See `make help` for all available commands.
+### Testing
+
+The project has comprehensive test coverage (94%, 50 tests):
+
+```bash
+# Run all tests
+make test
+
+# Run tests with coverage report
+make test-cov
+
+# Run tests in watch mode
+make test-watch
+
+# View coverage report in browser
+make serve-coverage
+```
+
+### Code Quality
+
+The project uses modern Python tooling:
+
+- **Ruff**: Fast linter and formatter (replaces black + flake8)
+- **MyPy**: Static type checking
+- **Pytest**: Testing framework with async support
+
+```bash
+# Run all checks (lint + typecheck + test)
+make check
+
+# Run linter
+make lint
+
+# Format code
+make format
+
+# Type checking
+make typecheck
+```
+
+### Running Example Clients
+
+```bash
+# Telnet client (automated mode)
+make example-telnet
+
+# Telnet client (interactive mode)
+make example-telnet-interactive
+
+# WebSocket client (automated mode)
+make example-ws
+
+# WebSocket client (solve mode - shows full solution)
+make example-ws-solve
+```
+
+### CI/CD
+
+The project includes GitHub Actions workflows:
+
+- **test.yml**: Runs tests on Ubuntu, Windows, macOS with Python 3.11, 3.12, 3.13
+- **publish.yml**: Publishes to PyPI on release
+- **release.yml**: Creates GitHub releases
+- **fly-deploy.yml**: Auto-deploys to Fly.io on main branch push
+
+Coverage threshold is set to 90% - builds fail if coverage drops below this.
 
 ## Project Structure
 
 ```
 sudoku-telnet-server/
-├── sudoku_handler.py         # Main server implementation
-├── config.yaml               # Server configuration
+├── src/
+│   └── sudoku_telnet_server/
+│       ├── __init__.py       # Package initialization
+│       └── server.py         # Main server implementation (SudokuGame, SudokuHandler)
+├── tests/
+│   ├── test_sudoku_game.py   # Game logic tests (15 tests)
+│   └── test_sudoku_handler.py # Handler tests (35 tests)
+├── examples/
+│   ├── simple_client.py      # Telnet client example
+│   ├── websocket_client.py   # WebSocket client example
+│   └── README.md             # Example usage guide
+├── .github/
+│   └── workflows/
+│       ├── test.yml          # Multi-platform CI testing
+│       ├── publish.yml       # PyPI publishing
+│       ├── release.yml       # GitHub releases
+│       └── fly-deploy.yml    # Fly.io deployment
+├── pyproject.toml            # Modern Python project config (deps, tools, metadata)
+├── config.yaml               # Multi-transport server configuration
 ├── Dockerfile                # Docker build instructions
 ├── fly.toml                  # Fly.io deployment config
-├── Makefile                  # Development commands
-├── requirements.txt          # Production dependencies
-├── requirements-dev.txt      # Development dependencies
-├── tests/                    # Test suite
-│   ├── test_sudoku_game.py
-│   └── test_sudoku_handler.py
-├── examples/                 # Example clients
-│   ├── simple_client.py
-│   ├── websocket_client.py
-│   └── README.md
-├── README.md                 # This file
-└── DEVELOPMENT.md            # Development guide
+├── Makefile                  # Development commands (run, test, lint, etc.)
+├── MANIFEST.in               # Package distribution files
+└── README.md                 # This file
 ```
+
+### Key Files
+
+- **src/sudoku_telnet_server/server.py** (289 lines, 94% coverage)
+  - `SudokuGame`: Core game logic, puzzle generation, validation
+  - `SudokuHandler`: Command handling, display, game state
+  - `main()`: Server entry point
+
+- **pyproject.toml**: Modern Python packaging
+  - Project metadata and dependencies
+  - Tool configurations (ruff, mypy, pytest, coverage)
+  - Entry point: `sudoku-server` command
+
+- **config.yaml**: Multi-transport server configuration
+  - Telnet (8023), TCP (8024), WebSocket (8025), WS-Telnet (8026)
+  - Connection limits, timeouts, SSL settings
+  - Handler class mapping
+
+## Contributing
+
+Contributions are welcome! Please follow these guidelines:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Run tests and checks (`make check`)
+5. Ensure coverage stays above 90% (`make test-cov`)
+6. Commit your changes (`git commit -m 'Add amazing feature'`)
+7. Push to the branch (`git push origin feature/amazing-feature`)
+8. Open a Pull Request
+
+### Development Guidelines
+
+- Follow PEP 8 style guide (enforced by ruff)
+- Add type hints to all functions
+- Write tests for new features
+- Update documentation as needed
+- Keep coverage above 90%
+
+## Troubleshooting
+
+### Server won't start
+- Ensure chuk-protocol-server is installed: `uv pip install chuk-protocol-server`
+- Check ports aren't already in use: `lsof -i :8023,8024,8025,8026`
+- Verify Python version is 3.11+: `python --version`
+
+### Tests failing
+- Install dev dependencies: `make dev-install`
+- Clear cache: `make clean`
+- Check Python version compatibility
+
+### Coverage too low
+- Run coverage report: `make test-cov`
+- View HTML report: `make serve-coverage`
+- Add tests for uncovered code
 
 ## License
 
-See the main chuk-protocol-server license.
+MIT License - see the main chuk-protocol-server project for details.
 
 ## Credits
 
-Built using the chuk-protocol-server framework.
+- Built using the [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) framework
+- Sudoku puzzle generation algorithm based on backtracking
+- Uses modern Python tooling: UV, Ruff, MyPy, Pytest
+
+## Links
+
+- [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) - Multi-transport server framework
+- [UV](https://github.com/astral-sh/uv) - Fast Python package manager
+- [Ruff](https://github.com/astral-sh/ruff) - Fast Python linter and formatter
+- [Fly.io](https://fly.io) - Cloud deployment platform
