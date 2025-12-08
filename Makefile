@@ -300,7 +300,7 @@ publish:
 	echo "  - Publish to PyPI"; \
 	echo ""; \
 	echo "Monitor progress at:"; \
-	echo "  https://github.com/YOUR_USERNAME/sudoku-telnet-server/actions"
+	echo "  https://github.com/chrishayuk/sudoku-telnet-server/actions"
 
 publish-manual: build
 	@echo "Manual PyPI Publishing"

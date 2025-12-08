@@ -1,11 +1,11 @@
 # Sudoku Telnet Server
 
-[![Test](https://github.com/YOUR_USERNAME/sudoku-telnet-server/workflows/Test/badge.svg)](https://github.com/YOUR_USERNAME/sudoku-telnet-server/actions)
+[![Test](https://github.com/chrishayuk/sudoku-telnet-server/workflows/Test/badge.svg)](https://github.com/chrishayuk/sudoku-telnet-server/actions)
 [![Coverage](https://img.shields.io/badge/coverage-94%25-brightgreen)](htmlcov/index.html)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 
-A multi-transport Sudoku game server built using the [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) framework.
+A multi-transport Sudoku game server built using the [chuk-protocol-server](https://github.com/chrishayuk/chuk-protocol-server) framework.
 
 ## Try It Now
 
@@ -70,7 +70,7 @@ Once connected, type `help` to see available commands, or `start easy` to begin 
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/sudoku-telnet-server.git
+git clone https://github.com/chrishayuk/sudoku-telnet-server.git
 cd sudoku-telnet-server
 
 # Install UV if you haven't already
@@ -87,7 +87,7 @@ make run
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/sudoku-telnet-server.git
+git clone https://github.com/chrishayuk/sudoku-telnet-server.git
 cd sudoku-telnet-server
 
 # Install in development mode with dev dependencies
@@ -314,7 +314,7 @@ All filled cells are correct so far!
 
 ## Architecture
 
-This server is built on the [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) framework, which provides:
+This server is built on the [chuk-protocol-server](https://github.com/chrishayuk/chuk-protocol-server) framework, which provides:
 
 - Multiple transport protocol support (Telnet, TCP, WebSocket, WS-Telnet)
 - Telnet protocol negotiation (IAC, WILL, WONT, DO, DONT)
@@ -342,7 +342,7 @@ The game handler (`SudokuHandler` class) extends `TelnetHandler` and provides:
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/sudoku-telnet-server.git
+git clone https://github.com/chrishayuk/sudoku-telnet-server.git
 cd sudoku-telnet-server
 
 # Install development dependencies (with UV)
@@ -510,13 +510,13 @@ MIT License - see the main chuk-protocol-server project for details.
 
 ## Credits
 
-- Built using the [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) framework
+- Built using the [chuk-protocol-server](https://github.com/chrishayuk/chuk-protocol-server) framework
 - Sudoku puzzle generation algorithm based on backtracking
 - Uses modern Python tooling: UV, Ruff, MyPy, Pytest
 
 ## Links
 
-- [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) - Multi-transport server framework
+- [chuk-protocol-server](https://github.com/chrishayuk/chuk-protocol-server) - Multi-transport server framework
 - [UV](https://github.com/astral-sh/uv) - Fast Python package manager
 - [Ruff](https://github.com/astral-sh/ruff) - Fast Python linter and formatter
 - [Fly.io](https://fly.io) - Cloud deployment platform
