@@ -7,6 +7,20 @@
 
 A multi-transport Sudoku game server built using the [chuk-protocol-server](https://github.com/YOUR_USERNAME/chuk-protocol-server) framework.
 
+## Try It Now
+
+A live demo server is running on Fly.io. Try it instantly:
+
+```bash
+# Connect via Telnet (IPv6)
+telnet 2a09:8280:1::b8:274e:0 8023
+
+# WebSocket connections
+ws://sudoku-telnet-server.fly.dev:8025/ws
+```
+
+Once connected, type `help` to see available commands, or `start easy` to begin playing!
+
 ## Features
 
 - Classic Sudoku gameplay with three difficulty levels (easy, medium, hard)
@@ -165,45 +179,80 @@ fly launch --config fly.toml --now
 fly deploy
 ```
 
-4. Check the status:
+4. **Important:** Allocate a public IP address for TCP services:
+```bash
+# Allocate IPv6 (free - recommended)
+fly ips allocate-v6
+
+# Optional: Allocate IPv4 (costs $2/month, only needed for IPv4-only clients)
+# fly ips allocate-v4 --yes
+
+# Verify IP is allocated
+fly ips list
+```
+
+5. Check the status:
 ```bash
 fly status
 ```
 
-5. View logs:
+6. View logs:
 ```bash
 fly logs
 ```
 
-6. Connect to your Sudoku server:
+7. Connect to your Sudoku server:
 ```bash
-# Get your app's hostname
-fly info
+# Get your app's IP address
+fly ips list
 
-# Connect via telnet
-telnet <your-app>.fly.dev 8023
+# Connect via telnet using IPv6 (free tier)
+telnet <your-ipv6> 8023
 
-# Or use netcat
-nc <your-app>.fly.dev 8023
+# WebSocket connections work with hostname
+# ws://<your-app>.fly.dev:8025/ws
 ```
+
+**Note:** TCP services (Telnet, raw TCP) require a public IP address on Fly.io. IPv6 is free and sufficient for most users. Only allocate IPv4 if you need to support IPv4-only clients ($2/month cost).
 
 ## Connecting to the Server
 
-### Via Telnet
+### Live Demo Server
+
+A live instance is running on Fly.io (IPv6):
+
+**Telnet/TCP:**
+```bash
+# Via Telnet
+telnet 2a09:8280:1::b8:274e:0 8023
+
+# Via TCP
+nc 2a09:8280:1::b8:274e:0 8024
+```
+
+**WebSocket:**
+```
+ws://sudoku-telnet-server.fly.dev:8025/ws
+ws://sudoku-telnet-server.fly.dev:8026/ws
+```
+
+### Local Development
+
+**Via Telnet:**
 ```bash
 telnet localhost 8023
 ```
 
-### Via Netcat (TCP)
+**Via Netcat (TCP):**
 ```bash
 nc localhost 8024
 ```
 
-### Via WebSocket
-Use a WebSocket client to connect to `ws://localhost:8025/ws`
-
-### Via WebSocket-Telnet
-Use a WebSocket client to connect to `ws://localhost:8026/ws` (with Telnet protocol negotiation)
+**Via WebSocket:**
+```
+ws://localhost:8025/ws
+ws://localhost:8026/ws
+```
 
 ## Game Rules
 

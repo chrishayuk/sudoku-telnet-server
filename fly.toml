@@ -1,61 +1,58 @@
-# fly.toml app configuration file
+# fly.toml app configuration file generated for sudoku-telnet-server on 2025-12-08T00:04:43Z
+#
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
 
-app = "sudoku-telnet-server"
-primary_region = "iad"
+app = 'sudoku-telnet-server'
+primary_region = 'iad'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [env]
-  PYTHONUNBUFFERED = "1"
+  PYTHONUNBUFFERED = '1'
 
-# Telnet service on port 8023
 [[services]]
+  protocol = 'tcp'
   internal_port = 8023
-  protocol = "tcp"
 
   [[services.ports]]
     port = 8023
 
-# TCP service on port 8024
 [[services]]
+  protocol = 'tcp'
   internal_port = 8024
-  protocol = "tcp"
 
   [[services.ports]]
     port = 8024
 
-# WebSocket service on port 8025
 [[services]]
+  protocol = 'tcp'
   internal_port = 8025
-  protocol = "tcp"
 
   [[services.ports]]
     port = 8025
-    handlers = ["http"]
+    handlers = ['http']
 
   [services.concurrency]
-    type = "connections"
+    type = 'connections'
     hard_limit = 100
     soft_limit = 80
 
-# WebSocket-Telnet service on port 8026
 [[services]]
+  protocol = 'tcp'
   internal_port = 8026
-  protocol = "tcp"
 
   [[services.ports]]
     port = 8026
-    handlers = ["http"]
+    handlers = ['http']
 
   [services.concurrency]
-    type = "connections"
+    type = 'connections'
     hard_limit = 100
     soft_limit = 80
 
-# Resource allocation
-[vm]
-  cpu_kind = "shared"
+[[vm]]
+  cpu_kind = 'shared'
   cpus = 1
   memory_mb = 256

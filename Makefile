@@ -1,4 +1,4 @@
-.PHONY: help install dev-install run run-docker build test test-cov check lint format clean docker-build docker-run docker-stop docker-clean publish fly-deploy fly-logs fly-status example-telnet example-ws
+.PHONY: help install dev-install run run-docker build test test-cov check lint format clean docker-build docker-run docker-stop docker-clean build publish publish-manual publish-test fly-deploy fly-logs fly-status example-telnet example-ws
 
 # Variables
 PYTHON := python3
@@ -46,6 +46,12 @@ help:
 	@echo "  make docker-stop      - Stop Docker container"
 	@echo "  make docker-clean     - Remove Docker container and image"
 	@echo "  make docker-shell     - Open shell in running container"
+	@echo ""
+	@echo "Build & Publishing:"
+	@echo "  make build            - Build distribution packages"
+	@echo "  make publish          - Build and publish to PyPI (via GitHub trusted publishing)"
+	@echo "  make publish-manual   - Build and publish to PyPI (manual with twine)"
+	@echo "  make publish-test     - Build and publish to TestPyPI"
 	@echo ""
 	@echo "Deployment:"
 	@echo "  make fly-deploy       - Deploy to Fly.io"
@@ -215,6 +221,56 @@ docker-shell:
 docker-clean: docker-stop
 	@echo "Removing Docker image..."
 	docker rmi $(DOCKER_IMAGE):$(DOCKER_TAG) || true
+
+# Build & Publishing
+build:
+	@echo "Building distribution packages..."
+	@if command -v uv >/dev/null 2>&1; then \
+		uv build; \
+	else \
+		$(PYTHON) -m build; \
+	fi
+	@echo ""
+	@echo "Distribution packages created in dist/"
+	@ls -lh dist/
+
+publish: clean build
+	@echo "Publishing to PyPI..."
+	@echo ""
+	@echo "Note: This target is designed for GitHub Actions with trusted publishing."
+	@echo "For manual publishing, use 'make publish-manual' instead."
+	@echo ""
+	@if [ -z "$$GITHUB_ACTIONS" ]; then \
+		echo "Error: Not running in GitHub Actions. Use 'make publish-manual' for manual publishing."; \
+		exit 1; \
+	fi
+	@echo "Publishing via trusted publishing (OIDC)..."
+	@if command -v uv >/dev/null 2>&1; then \
+		uv publish; \
+	else \
+		$(PYTHON) -m twine upload --repository pypi dist/*; \
+	fi
+
+publish-manual: clean build
+	@echo "Publishing to PyPI (manual)..."
+	@echo ""
+	@echo "You will be prompted for your PyPI credentials."
+	@echo "Alternatively, set TWINE_USERNAME and TWINE_PASSWORD environment variables."
+	@echo ""
+	@if command -v uv >/dev/null 2>&1; then \
+		uv publish --username __token__; \
+	else \
+		$(PYTHON) -m twine upload dist/*; \
+	fi
+
+publish-test: clean build
+	@echo "Publishing to TestPyPI..."
+	@echo ""
+	@if command -v uv >/dev/null 2>&1; then \
+		uv publish --publish-url https://test.pypi.org/legacy/; \
+	else \
+		$(PYTHON) -m twine upload --repository testpypi dist/*; \
+	fi
 
 # Deployment
 fly-deploy:

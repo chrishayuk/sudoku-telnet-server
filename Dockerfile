@@ -4,18 +4,13 @@ FROM python:3.11-slim
 # Set working directory
 WORKDIR /app
 
-# Install git (needed to install chuk-protocol-server from local path)
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
-
-# Copy chuk-protocol-server dependency
-COPY ../chuk-protocol-server /app/chuk-protocol-server
-
-# Install chuk-protocol-server
-RUN pip install --no-cache-dir -e /app/chuk-protocol-server
-
-# Copy sudoku server files
-COPY sudoku_handler.py /app/
+# Copy project files
+COPY pyproject.toml /app/
+COPY src/ /app/src/
 COPY config.yaml /app/
+
+# Install the package with dependencies
+RUN pip install --no-cache-dir -e .
 
 # Expose ports for all transports
 # 8023: Telnet
